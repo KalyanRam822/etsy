@@ -122,12 +122,9 @@ window.renderCart = function(){
  app.innerHTML='<h2>Your shopping basket</h2><p class="sub">Review your handmade finds before checkout.</p><section class="panel">'+
  (lines.length?lines.map(x=>'<div class="cartline"><div class="thumb">'+safe(x.p.emoji||'🧶')+'</div><div><b>'+safe(x.p.name)+'</b><div class="small">'+money(x.p.price)+' each</div><div class="qty"><button type="button" data-qty="'+safe(x.id)+'" data-delta="-1">−</button>'+x.qty+'<button type="button" data-qty="'+safe(x.id)+'" data-delta="1">+</button><button type="button" class="iconbtn" data-remove="'+safe(x.id)+'">✕</button></div></div><b>'+money(x.p.price*x.qty)+'</b></div>').join(''):'<div class="empty">Your basket is empty. <p><button type="button" class="primary" data-go="shop">Explore products</button></p></div>')+
  '<div class="row between" style="padding-top:20px"><b>Subtotal</b><b class="price">'+money(total)+'</b></div><button type="button" class="primary" id="checkoutBtn" '+(lines.length?'':'disabled')+'>Continue to checkout</button></section>';
- const checkoutButton=document.getElementById('checkoutBtn');
- if(checkoutButton)checkoutButton.addEventListener('click',window.checkout);
 };
 document.addEventListener('click',e=>{
  const target=e.target instanceof Element?e.target:null;if(!target)return;
- const button=target.closest('#checkoutBtn');if(button){e.preventDefault();window.checkout();return}
  const category=target.closest('[data-category]');if(category){e.preventDefault();location.hash='#shop';setTimeout(()=>{const sel=document.getElementById('categoryFilter');if(sel){sel.value=category.dataset.category;filterShop()}},80)}
 });
 document.querySelectorAll('.nav a[href="#shop"]').forEach(a=>{
