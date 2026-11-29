@@ -48,9 +48,41 @@ function craftProductImage(p){
  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+c[0]+'"/><stop offset="1" stop-color="#fffaf4"/></linearGradient><pattern id="dots" width="38" height="38" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.5" fill="'+c[1]+'" opacity=".18"/></pattern></defs><rect width="800" height="600" rx="32" fill="url(#bg)"/><rect width="800" height="600" fill="url(#dots)"/><circle cx="120" cy="115" r="78" fill="'+c[1]+'" opacity=".13"/><circle cx="690" cy="485" r="115" fill="'+c[1]+'" opacity=".12"/><path d="M90 470 C220 410 570 530 710 445" fill="none" stroke="'+c[1]+'" stroke-width="7" opacity=".22" stroke-linecap="round"/><rect x="205" y="82" width="390" height="405" rx="46" fill="#fff" opacity=".62"/><text x="400" y="330" text-anchor="middle" font-family="Arial,sans-serif" font-size="180">'+icon+'</text><path d="M300 370 Q400 405 500 370" fill="none" stroke="'+c[1]+'" stroke-width="5" stroke-linecap="round" opacity=".55"/><text x="400" y="435" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="'+c[1]+'">HANDMADE · UNIQUE · THOUGHTFUL</text><text x="400" y="555" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="'+c[1]+'">'+name.slice(0,34)+'</text></svg>';
  return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
 }
-demo.forEach(p=>{p.image_url=craftProductImage(p)});
+function productArtMarkup(p){
+ const n=Math.max(0,(parseInt(String(p.id).replace('demo-',''),10)||1)-1)%24;
+ const colors=[['#f5ddc9','#9f573e'],['#dce9dd','#52745d'],['#f5e7bb','#a17b31'],['#e2e7f5','#62729f'],['#f3dce8','#a85d7b'],['#d9eceb','#477d79'],['#e9dfd0','#896b4d'],['#f2d9cf','#aa6852'],['#dce7f6','#52729d'],['#f3e2d1','#a96a46'],['#e8def4','#765b9c'],['#f2e1c6','#9a763c'],['#f5dfc7','#a46a38'],['#dce9e7','#547c77'],['#f2dce0','#a65b67'],['#dfe5f4','#596d9d'],['#e8ddcf','#80654c'],['#e3ebd8','#637b4f'],['#f5e0d6','#a66a56'],['#dcebf0','#567f91'],['#e9e1d2','#88724e'],['#e9def0','#80628e'],['#f3e4c6','#a07a36'],['#dce9df','#557c64']][n];
+ const art=[
+ '<path d="M250 270h270v160H250zM520 300q110-10 80 85q-25 45-80 20M250 310q-105-45-105 50q0 75 105 30M300 270q20-100 90-100t90 100" fill="#fff" stroke="'+colors[1]+'" stroke-width="18" stroke-linejoin="round"/>',
+ '<path d="M250 220h300l-28 260H278zM320 220q0-130 80-130t80 130" fill="#fff" stroke="'+colors[1]+'" stroke-width="18" stroke-linejoin="round"/>',
+ '<rect x="300" y="185" width="200" height="285" rx="30" fill="#fff" stroke="'+colors[1]+'" stroke-width="18"/><path d="M320 185v-35h160v35" stroke="'+colors[1]+'" stroke-width="16" fill="none"/>',
+ '<circle cx="315" cy="280" r="48" fill="none" stroke="'+colors[1]+'" stroke-width="20"/><circle cx="485" cy="280" r="48" fill="none" stroke="'+colors[1]+'" stroke-width="20"/><path d="M315 328v100M485 328v100" stroke="'+colors[1]+'" stroke-width="15"/>',
+ '<rect x="220" y="120" width="360" height="360" rx="12" fill="#fff" stroke="'+colors[1]+'" stroke-width="16"/><path d="M250 410q80-120 145-35t125-100t40 135" fill="none" stroke="'+colors[1]+'" stroke-width="18"/>',
+ '<path d="M220 280q180 210 360 0l-35 150q-145 90-290 0z" fill="#fff" stroke="'+colors[1]+'" stroke-width="18"/>',
+ '<path d="M180 220q220-90 440 0l-30 230q-190 80-380 0z" fill="#fff" stroke="'+colors[1]+'" stroke-width="16"/><path d="M260 245l-25 185m100-200l-15 220m80-220v220m100-220l15 220" stroke="'+colors[1]+'" stroke-width="9"/>',
+ '<rect x="230" y="245" width="340" height="220" rx="18" fill="#fff" stroke="'+colors[1]+'" stroke-width="18"/><path d="M230 310h340M400 245v220M330 245q70-120 70 0q0-120 70 0" fill="none" stroke="'+colors[1]+'" stroke-width="15"/>',
+ '<path d="M250 260h260v170H250zM510 290q110-10 85 75q-20 45-85 15" fill="#fff" stroke="'+colors[1]+'" stroke-width="18"/>',
+ '<path d="M400 110v90m-120 40q120-90 240 0M280 240q-40 100 0 160m240-160q40 100 0 160M280 400l-45 65m285-65l45 65" fill="none" stroke="'+colors[1]+'" stroke-width="16" stroke-linecap="round"/>',
+ '<ellipse cx="400" cy="300" rx="145" ry="100" fill="none" stroke="'+colors[1]+'" stroke-width="24"/><circle cx="400" cy="200" r="18" fill="'+colors[1]+'"/>',
+ '<path d="M400 150l100 120-100 160-100-160z" fill="#fff" stroke="'+colors[1]+'" stroke-width="18"/><path d="M400 150v-50" stroke="'+colors[1]+'" stroke-width="16"/>',
+ '<path d="M320 190q80-90 160 0l-20 270q-60 35-120 0z" fill="#fff" stroke="'+colors[1]+'" stroke-width="18"/>',
+ '<circle cx="400" cy="310" r="125" fill="#fff" stroke="'+colors[1]+'" stroke-width="18"/><circle cx="350" cy="205" r="45" fill="#fff" stroke="'+colors[1]+'" stroke-width="14"/><circle cx="450" cy="205" r="45" fill="#fff" stroke="'+colors[1]+'" stroke-width="14"/>',
+ '<path d="M400 145v90m-65-25a65 65 0 1 0 130 0a65 65 0 1 0-130 0M400 300v110" fill="none" stroke="'+colors[1]+'" stroke-width="18"/><circle cx="400" cy="440" r="24" fill="'+colors[1]+'"/>',
+ '<rect x="210" y="130" width="380" height="340" rx="10" fill="#fff" stroke="'+colors[1]+'" stroke-width="16"/><circle cx="490" cy="220" r="42" fill="'+colors[1]+'"/><path d="M245 420l100-125 70 75 55-55 95 105" fill="none" stroke="'+colors[1]+'" stroke-width="18"/>',
+ '<rect x="240" y="220" width="320" height="230" rx="25" fill="#fff" stroke="'+colors[1]+'" stroke-width="18"/><path d="M300 220v-65h200v65M400 220v230" fill="none" stroke="'+colors[1]+'" stroke-width="16"/>',
+ '<path d="M245 310q155-190 310 0l-25 160H270z" fill="#fff" stroke="'+colors[1]+'" stroke-width="18"/>',
+ '<rect x="300" y="210" width="200" height="270" rx="30" fill="#fff" stroke="'+colors[1]+'" stroke-width="18"/><path d="M330 210v-45h140v45" fill="none" stroke="'+colors[1]+'" stroke-width="16"/>',
+ '<rect x="270" y="110" width="260" height="380" rx="10" fill="#fff" stroke="'+colors[1]+'" stroke-width="18"/><path d="M320 170q80 80 160 0M320 420h160" fill="none" stroke="'+colors[1]+'" stroke-width="14"/>',
+ '<rect x="190" y="270" width="420" height="200" rx="20" fill="#fff" stroke="'+colors[1]+'" stroke-width="18"/><path d="M270 270v-95h100v95m60 0v-95h100v95" fill="none" stroke="'+colors[1]+'" stroke-width="16"/>',
+ '<rect x="220" y="210" width="360" height="260" rx="55" fill="#fff" stroke="'+colors[1]+'" stroke-width="18"/><path d="M400 210v260M220 340h360" stroke="'+colors[1]+'" stroke-width="12"/>',
+ '<rect x="210" y="260" width="380" height="210" rx="18" fill="#fff" stroke="'+colors[1]+'" stroke-width="18"/><path d="M210 310h380M400 260v210M320 260q80-110 80 0q0-110 80 0" fill="none" stroke="'+colors[1]+'" stroke-width="16"/>',
+ '<circle cx="400" cy="290" r="85" fill="#fff" stroke="'+colors[1]+'" stroke-width="18"/><path d="M315 290l-45 135m215-135l45 135" fill="none" stroke="'+colors[1]+'" stroke-width="18"/>'
+ ][n];
+ const title=String(p.name||'Handmade item').replace(/[&<>]/g,' ');
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="'+title+'" style="width:100%;height:100%;display:block"><defs><linearGradient id="bg'+n+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+colors[0]+'"/><stop offset="1" stop-color="#fffaf4"/></linearGradient></defs><rect width="800" height="600" fill="url(#bg'+n+')"/><circle cx="110" cy="100" r="75" fill="'+colors[1]+'" opacity=".10"/><circle cx="700" cy="500" r="120" fill="'+colors[1]+'" opacity=".10"/>'+art+'<text x="400" y="550" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="'+colors[1]+'">'+title.slice(0,34)+'</text></svg>';
+}
+demo.forEach(p=>{p.image_url='';p.artwork=productArtMarkup(p)});
 function productCard(p){
- const art=p.image_url?'<img src="'+safe(p.image_url)+'" alt="'+safe(p.name)+'" style="width:100%;height:190px;object-fit:cover">':safe(p.emoji||'🧶');
+ const art=p.artwork|| (p.image_url?'<img src="'+safe(p.image_url)+'" alt="'+safe(p.name)+'" style="width:100%;height:190px;object-fit:cover">':safe(p.emoji||'🧶'));
  return '<article class="product"><div class="product-art" style="overflow:hidden" role="img" aria-label="'+safe(p.name)+'">'+art+'</div><div class="product-info"><div class="small">'+safe(p.category||'Handmade')+'</div><h3>'+safe(p.name)+'</h3><div class="row between"><span class="price">'+money(p.price)+'</span><button class="iconbtn" data-wish="'+safe(p.id)+'" aria-label="Save '+safe(p.name)+'">'+(wishlist.includes(String(p.id))?'❤️':'♡')+'</button></div><div class="card-actions"><button class="ghost" data-detail="'+safe(p.id)+'">View</button><button class="primary" data-add="'+safe(p.id)+'">Add to cart</button></div></div></article>';
 }
 window.__baseRenderDetail=renderDetail;
@@ -113,34 +145,42 @@ document.addEventListener('click',async e=>{
 /* Interaction fixes: bind checkout directly after each cart render and make navigation controls reliable. */
 window.checkout = function(){
  if(!cart.length){toast('Your basket is empty');return}
- if(!user){toast('Please sign in to continue');location.hash='#login';return}
- if(!db){app.innerHTML='<section class="panel"><h2>Checkout setup required</h2><p class="notice error">Supabase is not connected. Check supabase-config.js and use your Supabase project URL and publishable key.</p><button class="ghost" data-go="cart">Back to basket</button></section>';return}
+ if(!user){toast('Please sign in before checkout');location.hash='#login';return}
+ if(!db){showCheckoutError('Supabase is not connected. Check supabase-config.js and your project publishable key.');return}
  const hasDemo=cart.some(x=>String(x.id).startsWith('demo-'));
  const hasReal=cart.some(x=>!String(x.id).startsWith('demo-'));
- if(hasDemo&&hasReal){toast('Please place demo items and seller items in separate orders.');return}
+ if(hasDemo&&hasReal){toast('Checkout demo products and seller products separately.');return}
  const total=cart.reduce((sum,x)=>sum+(Number(productById(x.id)?.price)||0)*x.qty,0);
- app.innerHTML='<h2>Checkout</h2><section class="panel form"><form id="checkoutForm"><div class="field"><label>Full name</label><input name="shipping_name" required maxlength="120" autocomplete="name"></div><div class="field"><label>Delivery address</label><textarea name="shipping_address" required maxlength="1000" autocomplete="street-address"></textarea></div><div class="row between"><b>Order total</b><b class="price">'+money(total)+'</b></div><p class="small">This demo records the order in Supabase. Online payment is not enabled.</p><button class="primary" type="submit">Place order</button> <button class="ghost" type="button" data-go="cart">Back to basket</button></form></section>';
- const form=document.getElementById('checkoutForm');
- form.addEventListener('submit',async e=>{
-  e.preventDefault();const fd=new FormData(form),button=form.querySelector('[type=submit]');
-  button.disabled=true;button.textContent='Placing order…';
+ app.innerHTML='<h2>Checkout</h2><section class="panel form"><form id="checkoutForm"><div class="field"><label>Full name</label><input name="shipping_name" required maxlength="120" autocomplete="name"></div><div class="field"><label>Delivery address</label><textarea name="shipping_address" required maxlength="1000" autocomplete="street-address" placeholder="House number, street, city, state, PIN code"></textarea></div><div class="row between"><b>Order total</b><b class="price">'+money(total)+'</b></div><p class="small">Demo checkout records an order only; no online payment is collected.</p><button class="primary" type="submit">Place order</button> <button class="ghost" type="button" data-go="cart">Back to basket</button></form></section>';
+ document.getElementById('checkoutForm').addEventListener('submit',async e=>{
+  e.preventDefault();const form=e.currentTarget,fd=new FormData(form),button=form.querySelector('button[type=submit]');button.disabled=true;button.textContent='Placing order…';
   try{
-   const items=cart.map(x=>({product_id:x.id,quantity:x.qty}));
-   const rpcName=hasDemo?'place_demo_marketplace_order':'place_marketplace_order';
-   const {data,error}=await db.rpc(rpcName,{p_items:items,p_shipping_name:fd.get('shipping_name'),p_shipping_address:fd.get('shipping_address')});
-   if(error)throw error;
+   let orderId=null;
+   if(hasDemo){
+    const order=await db.from('orders').insert({user_id:user.id,total,status:'pending',shipping_name:fd.get('shipping_name'),shipping_address:fd.get('shipping_address')}).select('id').single();
+    if(order.error)throw order.error;
+    orderId=order.data.id;
+    const rows=cart.map(x=>{const p=productById(x.id);return {order_id:orderId,product_id:null,product_name:p.name,unit_price:Number(p.price),quantity:x.qty}});
+    const lines=await db.from('order_items').insert(rows);
+    if(lines.error)throw new Error('Order '+orderId.slice(0,8)+' created, but item details failed: '+lines.error.message);
+   }else{
+    const items=cart.map(x=>({product_id:x.id,quantity:x.qty}));
+    const result=await db.rpc('place_marketplace_order',{p_items:items,p_shipping_name:fd.get('shipping_name'),p_shipping_address:fd.get('shipping_address')});
+    if(result.error)throw result.error;orderId=result.data;
+   }
    cart=[];persist();
-   app.innerHTML='<section class="panel"><div class="notice">Order placed successfully.</div><h2>Thank you!</h2><p>Order reference: '+safe(String(data).slice(0,8))+'</p><p class="small">Payment is not collected in this demo.</p><button class="primary" data-go="profile">View orders</button> <button class="ghost" data-go="shop">Continue shopping</button></section>';
-   toast('Order placed');
-  }catch(err){toast('Order failed: '+(err.message||'Please try again'));button.disabled=false;button.textContent='Place order'}
+   app.innerHTML='<section class="panel"><div class="notice">Order placed successfully.</div><h2>Thank you for your order!</h2><p>Order reference: '+safe(String(orderId).slice(0,8))+'</p><p class="small">Payment is not collected by this demo.</p><button class="primary" data-go="profile">View orders</button> <button class="ghost" data-go="shop">Continue shopping</button></section>';
+   toast('Order placed successfully');
+  }catch(err){const msg=err?.message||String(err)||'Unknown checkout error';app.querySelector('#checkoutForm')?.insertAdjacentHTML('beforeend','<p class="notice error" role="alert">'+safe(msg)+'</p>');button.disabled=false;button.textContent='Place order'}
  });
 };
+function showCheckoutError(message){app.innerHTML='<section class="panel"><h2>Checkout unavailable</h2><p class="notice error">'+safe(message)+'</p><button class="ghost" data-go="cart">Back to basket</button></section>';}
 window.renderCart = function(){
  const lines=cart.map(x=>({...x,p:productById(x.id)})).filter(x=>x.p);
  const total=lines.reduce((sum,x)=>sum+x.p.price*x.qty,0);
  app.innerHTML='<h2>Your shopping basket</h2><p class="sub">Review your handmade finds before checkout.</p><section class="panel">'+
- (lines.length?lines.map(x=>'<div class="cartline"><div class="thumb">'+safe(x.p.emoji||'🧶')+'</div><div><b>'+safe(x.p.name)+'</b><div class="small">'+money(x.p.price)+' each</div><div class="qty"><button type="button" data-qty="'+safe(x.id)+'" data-delta="-1">−</button>'+x.qty+'<button type="button" data-qty="'+safe(x.id)+'" data-delta="1">+</button><button type="button" class="iconbtn" data-remove="'+safe(x.id)+'">✕</button></div></div><b>'+money(x.p.price*x.qty)+'</b></div>').join(''):'<div class="empty">Your basket is empty. <p><button type="button" class="primary" data-go="shop">Explore products</button></p></div>')+
- '<div class="row between" style="padding-top:20px"><b>Subtotal</b><b class="price">'+money(total)+'</b></div><button type="button" class="primary" id="checkoutBtn" '+(lines.length?'':'disabled')+' onclick="window.checkout()">Continue to checkout</button></section>';
+ (lines.length?lines.map(x=>'<div class="cartline"><div class="thumb" style="overflow:hidden">'+(x.p.artwork|| (x.p.image_url?'<img src="'+safe(x.p.image_url)+'" alt="'+safe(x.p.name)+'" style="width:100%;height:100%;object-fit:cover">':safe(x.p.emoji||'🧶')) )+'</div><div><b>'+safe(x.p.name)+'</b><div class="small">'+money(x.p.price)+' each</div><div class="qty"><button type="button" data-qty="'+safe(x.id)+'" data-delta="-1">−</button>'+x.qty+'<button type="button" data-qty="'+safe(x.id)+'" data-delta="1">+</button><button type="button" class="iconbtn" data-remove="'+safe(x.id)+'">✕</button></div></div><b>'+money(x.p.price*x.qty)+'</b></div>').join(''):'<div class="empty">Your basket is empty. <p><button type="button" class="primary" data-go="shop">Explore products</button></p></div>')+
+ '<div class="row between" style="padding-top:20px"><b>Subtotal</b><b class="price">'+money(total)+'</b></div><button type="button" class="primary" id="checkoutBtn" '+(lines.length?'':'disabled')+'>Continue to checkout</button></section>';
 };
 document.addEventListener('click',e=>{
  const target=e.target instanceof Element?e.target:null;if(!target)return;
