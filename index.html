@@ -30,6 +30,17 @@ document.addEventListener('click',e=>{const go=e.target.closest('[data-go]');if(
 </script>
 <script>
 /* Marketplace feature upgrade: checkout, reviews, seller listing controls and images. */
+
+/* Self-contained product illustrations: no external image host is required. */
+function craftProductImage(p){
+ const palettes={'Home & Living':['#f4dfc8','#b96f4c'],'Clothing':['#e4e7d7','#647b5b'],'Jewellery':['#f4e5c9','#b28a3c'],'Gifts':['#f1dce2','#a85f76'],'Art & Collectibles':['#e1e8f2','#627da8']};
+ const colors=palettes[p.category]||['#eee3d5','#9b7458'];
+ const emoji=p.emoji||'🧶';
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+colors[0]+'"/><stop offset="1" stop-color="#fffaf4"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/><circle cx="650" cy="110" r="125" fill="'+colors[1]+'" opacity=".12"/><circle cx="125" cy="520" r="170" fill="'+colors[1]+'" opacity=".10"/><path d="M90 470 Q400 420 710 470" fill="none" stroke="'+colors[1]+'" stroke-width="5" opacity=".25"/><rect x="215" y="110" width="370" height="360" rx="38" fill="#fff" opacity=".42"/><text x="400" y="350" text-anchor="middle" font-size="190">'+emoji+'</text><text x="400" y="425" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="'+colors[1]+'">HANDMADE COLLECTION</text></svg>';
+ return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
+}
+demo.forEach(p=>{p.image_url=craftProductImage(p)});
+
 function productCard(p){
  const art=p.image_url?'<img src="'+safe(p.image_url)+'" alt="'+safe(p.name)+'" style="width:100%;height:190px;object-fit:cover">':safe(p.emoji||'🧶');
  return '<article class="product"><div class="product-art" style="overflow:hidden" role="img" aria-label="'+safe(p.name)+'">'+art+'</div><div class="product-info"><div class="small">'+safe(p.category||'Handmade')+'</div><h3>'+safe(p.name)+'</h3><div class="row between"><span class="price">'+money(p.price)+'</span><button class="iconbtn" data-wish="'+safe(p.id)+'" aria-label="Save '+safe(p.name)+'">'+(wishlist.includes(String(p.id))?'❤️':'♡')+'</button></div><div class="card-actions"><button class="ghost" data-detail="'+safe(p.id)+'">View</button><button class="primary" data-add="'+safe(p.id)+'">Add to cart</button></div></div></article>';
