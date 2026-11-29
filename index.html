@@ -88,4 +88,54 @@ document.addEventListener('click',async e=>{
 });
 </script>
 
+
+<script>
+/* Interaction fixes: bind checkout directly after each cart render and make navigation controls reliable. */
+window.checkout = function(){
+ if(!cart.length){toast('Your basket is empty');return}
+ if(!user){toast('Please sign in to continue');location.hash='#login';return}
+ if(!db){app.innerHTML='<section class="panel"><h2>Checkout setup required</h2><p class="notice error">Supabase is not connected. Check supabase-config.js and use your Supabase project URL and publishable key.</p><button class="ghost" data-go="cart">Back to basket</button></section>';return}
+ const demoItems=cart.filter(x=>String(x.id).startsWith('demo-'));
+ if(demoItems.length){
+  app.innerHTML='<section class="panel"><h2>These are preview products</h2><p class="notice">Your basket contains demo catalogue items. They are examples, not products stored in your Supabase database, so they cannot be submitted as real orders.</p><p>To test real checkout, first publish a product from the seller page, then add that published product to your basket.</p><button class="primary" data-go="seller">Publish a real product</button> <button class="ghost" data-go="cart">Back to basket</button></section>';
+  return;
+ }
+ const total=cart.reduce((sum,x)=>sum+(Number(productById(x.id)?.price)||0)*x.qty,0);
+ app.innerHTML='<h2>Checkout</h2><section class="panel form"><form id="checkoutForm"><div class="field"><label>Full name</label><input name="shipping_name" required maxlength="120" autocomplete="name"></div><div class="field"><label>Delivery address</label><textarea name="shipping_address" required maxlength="1000" autocomplete="street-address"></textarea></div><div class="row between"><b>Order total</b><b class="price">'+money(total)+'</b></div><p class="small">This demo records the order in Supabase. Online payment is not enabled.</p><button class="primary" type="submit">Place order</button> <button class="ghost" type="button" data-go="cart">Back to basket</button></form></section>';
+ const form=document.getElementById('checkoutForm');
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();const fd=new FormData(form),button=form.querySelector('[type=submit]');
+  button.disabled=true;button.textContent='Placing order…';
+  try{
+   const items=cart.map(x=>({product_id:x.id,quantity:x.qty}));
+   const {data,error}=await db.rpc('place_marketplace_order',{p_items:items,p_shipping_name:fd.get('shipping_name'),p_shipping_address:fd.get('shipping_address')});
+   if(error)throw error;
+   cart=[];persist();
+   app.innerHTML='<section class="panel"><div class="notice">Order placed successfully.</div><h2>Thank you!</h2><p>Order reference: '+safe(String(data).slice(0,8))+'</p><p class="small">Payment is not collected in this demo.</p><button class="primary" data-go="profile">View orders</button> <button class="ghost" data-go="shop">Continue shopping</button></section>';
+   toast('Order placed');
+  }catch(err){toast('Order failed: '+(err.message||'Please try again'));button.disabled=false;button.textContent='Place order'}
+ });
+};
+window.renderCart = function(){
+ const lines=cart.map(x=>({...x,p:productById(x.id)})).filter(x=>x.p);
+ const total=lines.reduce((sum,x)=>sum+x.p.price*x.qty,0);
+ app.innerHTML='<h2>Your shopping basket</h2><p class="sub">Review your handmade finds before checkout.</p><section class="panel">'+
+ (lines.length?lines.map(x=>'<div class="cartline"><div class="thumb">'+safe(x.p.emoji||'🧶')+'</div><div><b>'+safe(x.p.name)+'</b><div class="small">'+money(x.p.price)+' each</div><div class="qty"><button type="button" data-qty="'+safe(x.id)+'" data-delta="-1">−</button>'+x.qty+'<button type="button" data-qty="'+safe(x.id)+'" data-delta="1">+</button><button type="button" class="iconbtn" data-remove="'+safe(x.id)+'">✕</button></div></div><b>'+money(x.p.price*x.qty)+'</b></div>').join(''):'<div class="empty">Your basket is empty. <p><button type="button" class="primary" data-go="shop">Explore products</button></p></div>')+
+ '<div class="row between" style="padding-top:20px"><b>Subtotal</b><b class="price">'+money(total)+'</b></div><button type="button" class="primary" id="checkoutBtn" '+(lines.length?'':'disabled')+'>Continue to checkout</button></section>';
+ const checkoutButton=document.getElementById('checkoutBtn');
+ if(checkoutButton)checkoutButton.addEventListener('click',window.checkout);
+};
+document.addEventListener('click',e=>{
+ const target=e.target instanceof Element?e.target:null;if(!target)return;
+ const button=target.closest('#checkoutBtn');if(button){e.preventDefault();window.checkout();return}
+ const category=target.closest('[data-category]');if(category){e.preventDefault();location.hash='#shop';setTimeout(()=>{const sel=document.getElementById('categoryFilter');if(sel){sel.value=category.dataset.category;filterShop()}},80)}
+});
+document.querySelectorAll('.nav a[href="#shop"]').forEach(a=>{
+ const label=a.textContent.trim();
+ if(['Jewellery','Home & Living','Art & Collectibles','Clothing'].includes(label)){
+  a.dataset.category=label;
+ }
+});
+</script>
+
 </body></html>
