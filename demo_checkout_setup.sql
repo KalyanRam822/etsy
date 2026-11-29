@@ -37,18 +37,18 @@ begin
     if v_qty < 1 or v_qty > 20 then raise exception 'Quantity must be between 1 and 20'; end if;
     select x.name, x.price into v_name, v_price
     from (values
-      ('demo-1','Speckled Stoneware Teapot',94.00),('demo-2','Handwoven Linen Tote',38.00),
-      ('demo-3','Botanical Candle Set',29.00),('demo-4','Hammered Gold Earrings',56.00),
-      ('demo-5','Wildflower Art Print',24.00),('demo-6','Ceramic Breakfast Bowl',32.00),
-      ('demo-7','Knitted Wool Scarf',45.00),('demo-8','Personalised Gift Box',62.00),
-      ('demo-9','Hand-painted Ceramic Mug',28.00),('demo-10','Macrame Wall Hanging',42.00),
-      ('demo-11','Beaded Bracelet Set',19.00),('demo-12','Minimalist Silver Pendant',48.00),
-      ('demo-13','Hand-painted Flower Vase',36.00),('demo-14','Crochet Plush Toy',31.00),
-      ('demo-15','Personalised Name Keychain',15.00),('demo-16','Watercolour Landscape Print',27.00),
-      ('demo-17','Hand-stitched Leather Wallet',59.00),('demo-18','Knitted Beanie Hat',34.00),
-      ('demo-19','Soy Wax Lavender Candle',22.00),('demo-20','Pressed Flower Bookmark',12.00),
-      ('demo-21','Wooden Desk Organiser',39.00),('demo-22','Embroidered Cotton Cushion',44.00),
-      ('demo-23','Artisan Gift Hamper',68.00),('demo-24','Handmade Clay Earrings',25.00)
+      (('demo-1','Speckled Stoneware Teapot',799.00)),(('demo-2','Handwoven Linen Tote',1199.00)),
+      (('demo-3','Botanical Candle Set',699.00)),(('demo-4','Hammered Gold Earrings',999.00)),
+      (('demo-5','Wildflower Art Print',499.00)),(('demo-6','Ceramic Breakfast Bowl',599.00)),
+      (('demo-7','Knitted Wool Scarf',1299.00)),(('demo-8','Personalised Gift Box',1599.00)),
+      (('demo-9','Hand-painted Ceramic Mug',399.00)),(('demo-10','Macrame Wall Hanging',1499.00)),
+      (('demo-11','Beaded Bracelet Set',349.00)),(('demo-12','Minimalist Silver Pendant',1799.00)),
+      (('demo-13','Hand-painted Flower Vase',899.00)),(('demo-14','Crochet Plush Toy',799.00)),
+      (('demo-15','Personalised Name Keychain',199.00)),(('demo-16','Watercolour Landscape Print',599.00)),
+      (('demo-17','Hand-stitched Leather Wallet',1999.00)),(('demo-18','Knitted Beanie Hat',699.00)),
+      (('demo-19','Soy Wax Lavender Candle',499.00)),(('demo-20','Pressed Flower Bookmark',149.00)),
+      (('demo-21','Wooden Desk Organiser',1299.00)),(('demo-22','Embroidered Cotton Cushion',1599.00)),
+      (('demo-23','Artisan Gift Hamper',2499.00)),(('demo-24','Handmade Clay Earrings',499.00))
     ) as x(id,name,price) where x.id=v_id;
     if v_name is null then raise exception 'Unknown preview product: %', v_id; end if;
     v_total := v_total + v_price * v_qty;
