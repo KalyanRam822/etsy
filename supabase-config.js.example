@@ -1,0 +1,6 @@
+// Rename this file to supabase-config.js and paste your Supabase publishable key.
+// Never put a Supabase secret/service_role key in browser code.
+window.CRAFTIFY_CONFIG = {
+  url: 'https://ypqawwyjyhatwfyybzis.supabase.co',
+  key: 'sb_publishable_GuxfmiUJMnsOQgrVOOaEFw_hxItqMqh'
+};
