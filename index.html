@@ -49,6 +49,7 @@ function craftProductImage(p){
  return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
 }
 function productArtMarkup(p){
+ if(p.image_url){return '<img src="'+safe(p.image_url)+'" alt="'+safe(p.name)+'" loading="lazy" style="display:block;width:100%;height:100%;object-fit:cover">';}
  const raw=String(p.id||p.name||'handmade');let hash=0;for(let k=0;k<raw.length;k++)hash=(hash*31+raw.charCodeAt(k))>>>0;const n=raw.startsWith('demo-')?Math.max(0,(parseInt(raw.slice(5),10)||1)-1)%24:hash%24;
  const colors=[['#f5ddc9','#9f573e'],['#dce9dd','#52745d'],['#f5e7bb','#a17b31'],['#e2e7f5','#62729f'],['#f3dce8','#a85d7b'],['#d9eceb','#477d79'],['#e9dfd0','#896b4d'],['#f2d9cf','#aa6852'],['#dce7f6','#52729d'],['#f3e2d1','#a96a46'],['#e8def4','#765b9c'],['#f2e1c6','#9a763c'],['#f5dfc7','#a46a38'],['#dce9e7','#547c77'],['#f2dce0','#a65b67'],['#dfe5f4','#596d9d'],['#e8ddcf','#80654c'],['#e3ebd8','#637b4f'],['#f5e0d6','#a66a56'],['#dcebf0','#567f91'],['#e9e1d2','#88724e'],['#e9def0','#80628e'],['#f3e4c6','#a07a36'],['#dce9df','#557c64']][n];
  const art=[
@@ -80,9 +81,9 @@ function productArtMarkup(p){
  const title=String(p.name||'Handmade item').replace(/[&<>]/g,' ');
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="'+title+'" style="width:100%;height:100%;display:block"><defs><linearGradient id="bg'+n+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+colors[0]+'"/><stop offset="1" stop-color="#fffaf4"/></linearGradient></defs><rect width="800" height="600" fill="url(#bg'+n+')"/><circle cx="110" cy="100" r="75" fill="'+colors[1]+'" opacity=".10"/><circle cx="700" cy="500" r="120" fill="'+colors[1]+'" opacity=".10"/>'+art+'<text x="400" y="550" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="'+colors[1]+'">'+title.slice(0,34)+'</text></svg>';
 }
-function productImageData(p){return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(productArtMarkup(p));}
+function productImageData(p){return p.image_url||('data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(productArtMarkup(Object.assign({},p,{image_url:''}))));}
 
-demo.forEach(p=>{p.image_url='';p.artwork=productArtMarkup(p)});
+demo.forEach(p=>{p.artwork='';});
 function productCard(p){
  const art=p.artwork||(!p.image_url?productArtMarkup(p):'<img src="'+safe(p.image_url)+'" alt="'+safe(p.name)+'" style="width:100%;height:190px;object-fit:cover" onerror="this.onerror=null;this.parentElement.innerHTML=decodeURIComponent(\''+encodeURIComponent(productArtMarkup(p))+'\')">');
  return '<article class="product"><div class="product-art" style="overflow:hidden" role="img" aria-label="'+safe(p.name)+'">'+art+'</div><div class="product-info"><div class="small">'+safe(p.category||'Handmade')+'</div><h3>'+safe(p.name)+'</h3><div class="row between"><span class="price">'+money(p.price)+'</span><button class="iconbtn" data-wish="'+safe(p.id)+'" aria-label="Save '+safe(p.name)+'">'+(wishlist.includes(String(p.id))?'❤️':'♡')+'</button></div><div class="card-actions"><button class="ghost" data-detail="'+safe(p.id)+'">View</button><button class="primary" data-add="'+safe(p.id)+'">Add to cart</button></div></div></article>';
