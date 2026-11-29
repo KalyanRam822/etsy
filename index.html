@@ -90,6 +90,7 @@ renderDetail=async function(id){
  window.__activeDetailId=id;
  window.__baseRenderDetail(id);
  const p=productById(id); if(!p)return;
+ const detailArt=app.querySelector('.product-art');if(detailArt&&p.artwork)detailArt.innerHTML=p.artwork;
  const panel=document.createElement('section');panel.className='panel';panel.id='reviewsPanel';
  panel.innerHTML='<h3>Customer reviews</h3><p class="small">Loading reviews…</p>';
  app.appendChild(panel);
@@ -99,15 +100,8 @@ renderDetail=async function(id){
  (user?'<form id="reviewForm" style="margin-top:18px"><h4>Write a review</h4><div class="field"><label>Rating</label><select name="rating" required><option value="5">5 - Excellent</option><option value="4">4 - Very good</option><option value="3">3 - Good</option><option value="2">2 - Fair</option><option value="1">1 - Poor</option></select></div><div class="field"><label>Your review</label><textarea name="comment" maxlength="1000" placeholder="Share your experience…" required></textarea></div><button class="primary">Submit review</button></form>':'<p class="small"><a href="#login">Sign in</a> to write a review.</p>');
  const rf=document.getElementById('reviewForm');if(rf)rf.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(rf);const {error}=await db.from('reviews').upsert({product_id:id,user_id:user.id,rating:Number(fd.get('rating')),comment:fd.get('comment')},{onConflict:'product_id,user_id'});if(error)toast(error.message);else{toast('Review saved');renderDetail(id)}});
 };
-function checkout(){
- if(!user){toast('Please sign in before checkout');location.hash='#login';return}
- if(!db){toast('Connect Supabase to place orders');return}
- if(!cart.length){toast('Your basket is empty');return}
- if(cart.some(x=>String(x.id).startsWith('demo-'))){toast('Demo products cannot be ordered. Add a real seller listing first.');return}
- const total=cart.reduce((sum,x)=>sum+(Number(productById(x.id)?.price)||0)*x.qty,0);
- app.innerHTML='<h2>Secure checkout</h2><p class="sub">Add delivery details to place your order.</p><section class="panel form"><form id="checkoutForm"><div class="field"><label>Full name</label><input name="shipping_name" required maxlength="120" autocomplete="name"></div><div class="field"><label>Delivery address</label><textarea name="shipping_address" required maxlength="1000" autocomplete="street-address" placeholder="House number, street, city, state, postal code"></textarea></div><div class="row between"><b>Order total</b><b class="price">'+money(total)+'</b></div><p class="small">This demo records your order but does not collect online payment.</p><button class="primary" type="submit">Place order</button> <button class="ghost" type="button" data-go="cart">Back to basket</button></form></section>';
- document.getElementById('checkoutForm').addEventListener('submit',placeOrder);
-}
+function checkout(){return window.checkout();}
+
 async function placeOrder(e){
  e.preventDefault();const form=e.currentTarget,fd=new FormData(form),button=form.querySelector('button[type=submit]');button.disabled=true;button.textContent='Placing order…';
  const items=cart.map(x=>({product_id:x.id,quantity:x.qty}));
