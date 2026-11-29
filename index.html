@@ -143,27 +143,17 @@ window.checkout = function(){
  if(!db){showCheckoutError('Supabase is not connected. Check supabase-config.js and your project publishable key.');return}
  const hasDemo=cart.some(x=>String(x.id).startsWith('demo-'));
  const hasReal=cart.some(x=>!String(x.id).startsWith('demo-'));
- if(hasDemo&&hasReal){toast('Checkout demo products and seller products separately.');return}
+ if(hasDemo&&hasReal){toast('Please place demo items and seller products in separate orders.');return}
  const total=cart.reduce((sum,x)=>sum+(Number(productById(x.id)?.price)||0)*x.qty,0);
- app.innerHTML='<h2>Checkout</h2><section class="panel form"><form id="checkoutForm"><div class="field"><label>Full name</label><input name="shipping_name" required maxlength="120" autocomplete="name"></div><div class="field"><label>Delivery address</label><textarea name="shipping_address" required maxlength="1000" autocomplete="street-address" placeholder="House number, street, city, state, PIN code"></textarea></div><div class="row between"><b>Order total</b><b class="price">'+money(total)+'</b></div><p class="small">Demo checkout records an order only; no online payment is collected.</p><button class="primary" type="submit">Place order</button> <button class="ghost" type="button" data-go="cart">Back to basket</button></form></section>';
+ app.innerHTML='<h2>Checkout</h2><section class="panel form"><form id="checkoutForm"><div class="field"><label>Full name</label><input name="shipping_name" required maxlength="120" autocomplete="name"></div><div class="field"><label>Delivery address</label><textarea name="shipping_address" required maxlength="1000" autocomplete="street-address" placeholder="House number, street, city, state, PIN code"></textarea></div><div class="row between"><b>Order total</b><b class="price">'+money(total)+'</b></div><p class="small">This demo records an order only; no online payment is collected.</p><button class="primary" type="submit">Place order</button> <button class="ghost" type="button" data-go="cart">Back to basket</button></form></section>';
  document.getElementById('checkoutForm').addEventListener('submit',async e=>{
   e.preventDefault();const form=e.currentTarget,fd=new FormData(form),button=form.querySelector('button[type=submit]');button.disabled=true;button.textContent='Placing order…';
   try{
-   let orderId=null;
-   if(hasDemo){
-    const order=await db.from('orders').insert({user_id:user.id,total,status:'pending',shipping_name:fd.get('shipping_name'),shipping_address:fd.get('shipping_address')}).select('id').single();
-    if(order.error)throw order.error;
-    orderId=order.data.id;
-    const rows=cart.map(x=>{const p=productById(x.id);return {order_id:orderId,product_id:null,product_name:p.name,unit_price:Number(p.price),quantity:x.qty}});
-    const lines=await db.from('order_items').insert(rows);
-    if(lines.error)throw new Error('Order '+orderId.slice(0,8)+' created, but item details failed: '+lines.error.message);
-   }else{
-    const items=cart.map(x=>({product_id:x.id,quantity:x.qty}));
-    const result=await db.rpc('place_marketplace_order',{p_items:items,p_shipping_name:fd.get('shipping_name'),p_shipping_address:fd.get('shipping_address')});
-    if(result.error)throw result.error;orderId=result.data;
-   }
+   const items=cart.map(x=>({product_id:String(x.id),quantity:Number(x.qty)}));
+   const {data,error}=await db.rpc('place_marketplace_order',{p_items:items,p_shipping_name:fd.get('shipping_name'),p_shipping_address:fd.get('shipping_address')});
+   if(error)throw error;
    cart=[];persist();
-   app.innerHTML='<section class="panel"><div class="notice">Order placed successfully.</div><h2>Thank you for your order!</h2><p>Order reference: '+safe(String(orderId).slice(0,8))+'</p><p class="small">Payment is not collected by this demo.</p><button class="primary" data-go="profile">View orders</button> <button class="ghost" data-go="shop">Continue shopping</button></section>';
+   app.innerHTML='<section class="panel"><div class="notice">Order placed successfully.</div><h2>Thank you for your order!</h2><p>Order reference: '+safe(String(data).slice(0,8))+'</p><p class="small">Payment is not collected by this demo.</p><button class="primary" data-go="profile">View orders</button> <button class="ghost" data-go="shop">Continue shopping</button></section>';
    toast('Order placed successfully');
   }catch(err){const msg=err?.message||String(err)||'Unknown checkout error';app.querySelector('#checkoutForm')?.insertAdjacentHTML('beforeend','<p class="notice error" role="alert">'+safe(msg)+'</p>');button.disabled=false;button.textContent='Place order'}
  });
