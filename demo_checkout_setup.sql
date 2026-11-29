@@ -1,0 +1,89 @@
+-- Run in Supabase SQL Editor after supabase_schema.sql and marketplace_upgrade.sql.
+-- Allows checkout for the 24 built-in preview catalogue products.
+-- Demo order lines intentionally store product_id NULL because preview items are not seller listings.
+
+create or replace function public.place_demo_marketplace_order(
+  p_items jsonb,
+  p_shipping_name text,
+  p_shipping_address text
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_order_id uuid;
+  v_item jsonb;
+  v_id text;
+  v_name text;
+  v_price numeric(12,2);
+  v_qty integer;
+  v_total numeric(12,2) := 0;
+begin
+  if v_user is null then raise exception 'Please sign in before checkout'; end if;
+  if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 then
+    raise exception 'Your basket is empty';
+  end if;
+  if coalesce(trim(p_shipping_name),'') = '' or coalesce(trim(p_shipping_address),'') = '' then
+    raise exception 'Delivery name and address are required';
+  end if;
+
+  for v_item in select value from jsonb_array_elements(p_items)
+  loop
+    v_id := v_item->>'product_id';
+    v_qty := (v_item->>'quantity')::integer;
+    if v_qty < 1 or v_qty > 20 then raise exception 'Quantity must be between 1 and 20'; end if;
+    select x.name, x.price into v_name, v_price
+    from (values
+      ('demo-1','Speckled Stoneware Teapot',94.00),('demo-2','Handwoven Linen Tote',38.00),
+      ('demo-3','Botanical Candle Set',29.00),('demo-4','Hammered Gold Earrings',56.00),
+      ('demo-5','Wildflower Art Print',24.00),('demo-6','Ceramic Breakfast Bowl',32.00),
+      ('demo-7','Knitted Wool Scarf',45.00),('demo-8','Personalised Gift Box',62.00),
+      ('demo-9','Hand-painted Ceramic Mug',28.00),('demo-10','Macrame Wall Hanging',42.00),
+      ('demo-11','Beaded Bracelet Set',19.00),('demo-12','Minimalist Silver Pendant',48.00),
+      ('demo-13','Hand-painted Flower Vase',36.00),('demo-14','Crochet Plush Toy',31.00),
+      ('demo-15','Personalised Name Keychain',15.00),('demo-16','Watercolour Landscape Print',27.00),
+      ('demo-17','Hand-stitched Leather Wallet',59.00),('demo-18','Knitted Beanie Hat',34.00),
+      ('demo-19','Soy Wax Lavender Candle',22.00),('demo-20','Pressed Flower Bookmark',12.00),
+      ('demo-21','Wooden Desk Organiser',39.00),('demo-22','Embroidered Cotton Cushion',44.00),
+      ('demo-23','Artisan Gift Hamper',68.00),('demo-24','Handmade Clay Earrings',25.00)
+    ) as x(id,name,price) where x.id=v_id;
+    if v_name is null then raise exception 'Unknown preview product: %', v_id; end if;
+    v_total := v_total + v_price * v_qty;
+  end loop;
+
+  insert into public.orders(user_id,total,status,shipping_name,shipping_address)
+  values(v_user,v_total,'pending',trim(p_shipping_name),trim(p_shipping_address))
+  returning id into v_order_id;
+
+  for v_item in select value from jsonb_array_elements(p_items)
+  loop
+    v_id := v_item->>'product_id';
+    v_qty := (v_item->>'quantity')::integer;
+    select x.name,x.price into v_name,v_price
+    from (values
+      ('demo-1','Speckled Stoneware Teapot',94.00),('demo-2','Handwoven Linen Tote',38.00),
+      ('demo-3','Botanical Candle Set',29.00),('demo-4','Hammered Gold Earrings',56.00),
+      ('demo-5','Wildflower Art Print',24.00),('demo-6','Ceramic Breakfast Bowl',32.00),
+      ('demo-7','Knitted Wool Scarf',45.00),('demo-8','Personalised Gift Box',62.00),
+      ('demo-9','Hand-painted Ceramic Mug',28.00),('demo-10','Macrame Wall Hanging',42.00),
+      ('demo-11','Beaded Bracelet Set',19.00),('demo-12','Minimalist Silver Pendant',48.00),
+      ('demo-13','Hand-painted Flower Vase',36.00),('demo-14','Crochet Plush Toy',31.00),
+      ('demo-15','Personalised Name Keychain',15.00),('demo-16','Watercolour Landscape Print',27.00),
+      ('demo-17','Hand-stitched Leather Wallet',59.00),('demo-18','Knitted Beanie Hat',34.00),
+      ('demo-19','Soy Wax Lavender Candle',22.00),('demo-20','Pressed Flower Bookmark',12.00),
+      ('demo-21','Wooden Desk Organiser',39.00),('demo-22','Embroidered Cotton Cushion',44.00),
+      ('demo-23','Artisan Gift Hamper',68.00),('demo-24','Handmade Clay Earrings',25.00)
+    ) as x(id,name,price) where x.id=v_id;
+    insert into public.order_items(order_id,product_id,product_name,unit_price,quantity)
+    values(v_order_id,null,v_name,v_price,v_qty);
+  end loop;
+
+  return v_order_id;
+end;
+$$;
+
+revoke all on function public.place_demo_marketplace_order(jsonb,text,text) from public;
+grant execute on function public.place_demo_marketplace_order(jsonb,text,text) to authenticated;
