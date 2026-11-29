@@ -90,7 +90,7 @@ renderDetail=async function(id){
  window.__activeDetailId=id;
  window.__baseRenderDetail(id);
  const p=productById(id); if(!p)return;
- const detailArt=app.querySelector('.product-art');if(detailArt)detailArt.innerHTML=p.artwork||(!p.image_url?productArtMarkup(p):detailArt.innerHTML);
+ const detailArt=app.querySelector('.product-art');if(detailArt){if(p.artwork||!p.image_url)detailArt.innerHTML=p.artwork||productArtMarkup(p);else{const detailImg=detailArt.querySelector('img');if(detailImg)detailImg.addEventListener('error',()=>{detailArt.innerHTML=productArtMarkup(p)},{once:true});}}
  const panel=document.createElement('section');panel.className='panel';panel.id='reviewsPanel';
  panel.innerHTML='<h3>Customer reviews</h3><p class="small">Loading reviews…</p>';
  app.appendChild(panel);
@@ -163,7 +163,7 @@ window.renderCart = function(){
  const lines=cart.map(x=>({...x,p:productById(x.id)})).filter(x=>x.p);
  const total=lines.reduce((sum,x)=>sum+x.p.price*x.qty,0);
  app.innerHTML='<h2>Your shopping basket</h2><p class="sub">Review your handmade finds before checkout.</p><section class="panel">'+
- (lines.length?lines.map(x=>'<div class="cartline"><div class="thumb" style="overflow:hidden">'+(x.p.artwork||(!x.p.image_url?productArtMarkup(x.p):'<img src="'+safe(x.p.image_url)+'" alt="'+safe(x.p.name)+'" style="width:100%;height:100%;object-fit:cover">'))+'</div><div><b>'+safe(x.p.name)+'</b><div class="small">'+money(x.p.price)+' each</div><div class="qty"><button type="button" data-qty="'+safe(x.id)+'" data-delta="-1">−</button>'+x.qty+'<button type="button" data-qty="'+safe(x.id)+'" data-delta="1">+</button><button type="button" class="iconbtn" data-remove="'+safe(x.id)+'">✕</button></div></div><b>'+money(x.p.price*x.qty)+'</b></div>').join(''):'<div class="empty">Your basket is empty. <p><button type="button" class="primary" data-go="shop">Explore products</button></p></div>')+
+ (lines.length?lines.map(x=>'<div class="cartline"><div class="thumb" style="overflow:hidden">'+(x.p.artwork||(!x.p.image_url?productArtMarkup(x.p):'<img src="'+safe(x.p.image_url)+'" alt="'+safe(x.p.name)+'" style="width:100%;height:100%;object-fit:cover" onerror="this.onerror=null;this.parentElement.innerHTML=decodeURIComponent(\''+encodeURIComponent(productArtMarkup(x.p))+'\')">'))+'</div><div><b>'+safe(x.p.name)+'</b><div class="small">'+money(x.p.price)+' each</div><div class="qty"><button type="button" data-qty="'+safe(x.id)+'" data-delta="-1">−</button>'+x.qty+'<button type="button" data-qty="'+safe(x.id)+'" data-delta="1">+</button><button type="button" class="iconbtn" data-remove="'+safe(x.id)+'">✕</button></div></div><b>'+money(x.p.price*x.qty)+'</b></div>').join(''):'<div class="empty">Your basket is empty. <p><button type="button" class="primary" data-go="shop">Explore products</button></p></div>')+
  '<div class="row between" style="padding-top:20px"><b>Subtotal</b><b class="price">'+money(total)+'</b></div><button type="button" class="primary" id="checkoutBtn" '+(lines.length?'':'disabled')+'>Continue to checkout</button></section>';
 };
 document.addEventListener('click',e=>{
